@@ -1,0 +1,146 @@
+/* What each YouTube switch hides. <html data-gomme="shorts games …"> lists the
+   switches that are on. Selectors rely on addresses and element names, never on
+   words shown on the page, so they work in any language. */
+
+/* Shorts */
+html[data-gomme~="shorts"] :is(
+  ytd-reel-shelf-renderer,
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts], a[href^="/shorts/"]),
+  grid-shelf-view-model:has(ytm-shorts-lockup-view-model, a[href^="/shorts/"]),
+  ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+  ytd-video-renderer:has(a[href^="/shorts/"]),
+  ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+  ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+  yt-lockup-view-model:has(a[href^="/shorts/"]),
+  ytd-guide-entry-renderer:has(a[title="Shorts"], a[href^="/shorts"]),
+  ytd-mini-guide-entry-renderer:has(a[title="Shorts"], a[href^="/shorts"]),
+  yt-tab-shape[tab-title="Shorts"],
+  [data-gomme-shorts-chip]
+) { display: none !important; }
+
+/* Games */
+html[data-gomme~="games"] :is(
+  ytd-mini-game-card-view-model,
+  mini-game-card-view-model,
+  ytd-rich-section-renderer:has(a[href^="/playables"], mini-game-card-view-model, ytd-mini-game-card-view-model),
+  ytd-rich-shelf-renderer:has(a[href^="/playables"]),
+  ytd-rich-item-renderer:has(a[href^="/playables"]),
+  ytd-shelf-renderer:has(a[href^="/playables"]),
+  grid-shelf-view-model:has(a[href^="/playables"]),
+  ytd-guide-entry-renderer:has(a[href^="/playables"])
+) { display: none !important; }
+
+/* Left menu extras */
+html[data-gomme~="menu"] :is(
+  ytd-guide-entry-renderer:has(a:is(
+    [href="/premium"], [href^="https://music.youtube.com"], [href^="https://www.youtubekids.com"],
+    [href^="https://studio.youtube.com"], [href^="https://tv.youtube.com"], [href="/labs"],
+    [href^="/feed/storefront"], [href^="/feed/trending"], [href^="/feed/explore"], [href^="/feed/charts"],
+    [href^="/feed/courses"], [href^="/feed/news"], [href^="/feed/hype"],
+    [href="/gaming"], [href="/podcasts"], [href^="/playables"], [href="/channel_memberships"],
+    [href^="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"], [href^="/channel/UC4R8DWoMoI7CAwX8_LjQHig"],
+    [href^="/channel/UCYfdidRxbB8Qhf0Nx7ioOYw"], [href^="/channel/UCEgdi0XIXXZ-qJOFPf4JSKw"],
+    [href^="/channel/UCrpQ4p1Ql_hG8rKXIKM1MOQ"], [href^="/channel/UCtFRv9O2AHqOZjjynzrv-xg"]
+  )),
+  ytd-guide-section-renderer:not(:has(a[href="/"], a[href="/feed/subscriptions"], a[href^="/@"], a[href="/feed/you"])):has(a:is([href="/gaming"], [href="/premium"], [href="/podcasts"], [href^="https://studio.youtube.com"])),
+  ytd-guide-collapsible-section-entry-renderer:not(:has(a[href^="/@"], a[href="/feed/you"], a[href="/feed/history"], a[href^="/playlist"])):has(a:is([href="/gaming"], [href="/premium"], [href="/podcasts"]))
+) { display: none !important; }
+
+/* Sponsored tiles, promotions and mixes */
+html[data-gomme~="sponsored"] :is(
+  ytd-ad-slot-renderer,
+  ytd-in-feed-ad-layout-renderer,
+  ytd-display-ad-renderer,
+  ytd-promoted-sparkles-web-renderer,
+  ytd-rich-item-renderer:has(ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer),
+  ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer:only-child),
+  ytd-rich-section-renderer:has(ytd-statement-banner-renderer, ytd-brand-video-shelf-renderer),
+  ytd-statement-banner-renderer,
+  ytd-banner-promo-renderer,
+  ytd-brand-video-shelf-renderer,
+  #masthead-ad,
+  #player-ads,
+  ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+  ytd-radio-renderer,
+  ytd-compact-radio-renderer,
+  yt-lockup-view-model:has(a[href*="list=RD"]),
+  ytd-rich-item-renderer:has(a[href*="list=RD"])
+) { display: none !important; }
+
+/* Suggested videos next to a video. With nothing else in that column, the
+   video takes the whole width. */
+html[data-gomme~="side"] #related { display: none !important; }
+html[data-gomme~="side"][data-gomme-wide] ytd-watch-flexy:not([theater]):not([fullscreen]) #secondary { display: none !important; }
+html[data-gomme~="side"] .ytp-fullscreen-grid { display: none !important; }
+
+/* End of a video */
+html[data-gomme~="end"] :is(
+  .ytp-ce-element,
+  .ytp-endscreen-content,
+  .videowall-endscreen,
+  .ytp-fullscreen-grid,
+  .ytp-cards-teaser,
+  .ytp-cards-button,
+  .ytp-pause-overlay
+) { display: none !important; }
+
+/* Comments and live chat */
+html[data-gomme~="comments"] :is(
+  ytd-comments#comments,
+  #comments-leave-behind,
+  #comment-teaser,
+  ytd-comments-entry-point-header-renderer,
+  #chat-container,
+  ytd-live-chat-frame,
+  ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"]
+) { display: none !important; }
+
+/* Extra buttons and shop. [data-gomme-extra] is set by youtube-main.js on the
+   buttons recognised by their icon (Thanks, Clip, Ask…). */
+html[data-gomme~="extras"] :is(
+  [data-gomme-extra],
+  ytd-watch-metadata #sponsor-button,
+  #shopping-timely-shelf,
+  #ticket-shelf,
+  #merch-shelf,
+  #donation-shelf,
+  ytd-merch-shelf-renderer,
+  ytd-donation-shelf-renderer,
+  ytd-product-list-renderer,
+  yt-video-description-youchat-section-view-model,
+  ytd-engagement-panel-section-list-renderer[target-id="PAyouchat"],
+  .ytp-suggested-action,
+  .ytp-featured-product
+) { display: none !important; }
+
+/* Home page suggestions */
+html[data-gomme~="home"] ytd-browse[page-subtype="home"] :is(ytd-rich-grid-renderer, ytd-feed-filter-chip-bar-renderer) { display: none !important; }
+
+/* Endless scroll. The element that loads more stays hidden until Next asks for
+   it. A list that has nothing yet keeps it, or it could never start. */
+html[data-gomme~="scroll"] :is(
+  ytd-rich-grid-renderer > #contents,
+  ytd-section-list-renderer > #contents,
+  ytd-comments ytd-item-section-renderer > #contents,
+  #related ytd-item-section-renderer > #contents
+):not([data-gomme-loading]) > ytd-continuation-item-renderer:not(:only-child) { display: none !important; }
+html[data-gomme~="scroll"] [data-gomme-off] { display: none !important; }
+
+.gomme-pager {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+  width: 100%; box-sizing: border-box; padding: 24px 0 40px;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  color: var(--yt-spec-text-primary, #0f0f0f);
+}
+html:not([data-gomme~="scroll"]) .gomme-pager { display: none; }
+.gomme-pager button {
+  font: inherit; color: inherit; cursor: pointer; height: 36px; padding: 0 18px; border: 0; border-radius: 18px;
+  background: var(--yt-spec-badge-chip-background, rgba(128, 128, 128, .18));
+}
+.gomme-pager button:hover:not(:disabled) { background: var(--yt-spec-mono-tonal-hover, rgba(128, 128, 128, .32)); }
+.gomme-pager button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.gomme-pager button:disabled { opacity: .4; cursor: default; }
+.gomme-pager span { min-width: 72px; text-align: center; font-variant-numeric: tabular-nums; }
+.gomme-pager p { flex-basis: 100%; margin: 4px 0 0; text-align: center; color: var(--yt-spec-text-secondary, #606060); font-weight: 400; }
+.gomme-pager p:empty { display: none; }

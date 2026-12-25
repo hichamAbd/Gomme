@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Gomme: hide what you don't want to see</title>
+<meta name="description" content="A Chrome extension that hides what you choose, site by site.">
+<link rel="icon" href="extension/icons/32.png">
+<link rel="stylesheet" href="extension/ui.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="squared">
+  <div class="hero">
+    <div>
+      <p class="brand"><img src="extension/icons/icon.svg" alt="" width="44" height="44">Gomme</p>
+      <h1>Rub out the parts of a website you don't want to see</h1>
+      <p class="lead">Point, click, and it stays gone on that site. YouTube comes with ready-made switches, and real pages instead of the endless scroll.</p>
+      <p class="row"><a class="btn main" href="Gomme.zip" download>Download Gomme</a><a class="btn" href="#install">How to install it</a></p>
+      <p class="soft">For Chrome on a computer. Chrome on phones doesn't run extensions.</p>
+    </div>
+    <div class="demo" id="demo">
+      <p class="demo-say" id="demo-say" aria-live="polite">Try it: click something on this page.</p>
+      <div class="screen">
+        <button type="button" class="b top">Sale ends tonight!</button>
+        <div class="cols">
+          <div class="text"><span></span><span></span><span class="s"></span>
+            <button type="button" class="b mid">Join our newsletter</button>
+            <span></span><span></span><span class="s"></span></div>
+          <div class="side"><button type="button" class="b">You may also like</button><button type="button" class="b">Trending now</button></div>
+        </div>
+        <button type="button" class="b chat">Need help?</button>
+      </div>
+      <button type="button" class="btn" id="again" hidden>Bring it all back</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="install">
+    <h2>Install it on your computer</h2>
+    <ol class="steps">
+      <li><a href="Gomme.zip" download>Download Gomme</a>, then unzip it: right-click the file, <b>Extract All</b>. Put the <b>Gomme</b> folder somewhere it can stay, such as Documents. Chrome reads it from there.</li>
+      <li>In Chrome, type <code>chrome://extensions</code> in the address bar and press Enter.</li>
+      <li>Turn on <b>Developer mode</b>, at the top right. That's Chrome's name for extensions that don't come from its store.</li>
+      <li>Click <b>Load unpacked</b>, at the top left, and choose the <b>Gomme</b> folder.</li>
+      <li>Click the puzzle piece at the top right of Chrome, then the pin next to Gomme.</li>
+    </ol>
+    <p class="soft">New versions: in Gomme, open <b>My sites</b>, then <b>Updates</b>.</p>
+  </section>
+  <section id="server">
+    <h2>Keep a backup on your home server</h2>
+    <p>Optional. A small program keeps encrypted copies of your list, and you can bring it back on a new computer. Paste this into Claude Code on the computer that looks after your server:</p>
+    <div class="paste"><p id="message">Install Gomme's backup program on my home server. It is in the "server" folder of https://github.com/hichamAbd/Gomme. Read server/README.md there first and follow it. Copy only gomme_keeper.py and gomme.service to the server, open the port to my home network only, and check from this PC that it answers. Then add it to the server's notes, and tell me in one line the address to type in Gomme.</p><button type="button" class="btn" id="copy">Copy</button></div>
+    <p>Then in Gomme: <b>My sites</b>, <b>Backup</b>. Type the server's address and choose a password.</p>
+  </section>
+  <section id="private">
+    <h2>What Gomme knows</h2>
+    <p>Your list stays on your computer. Gomme has no account, no statistics and no ads. Chrome asks you before it may work on a new site. It looks for updates only when you click, and talks to your own server only if you switch the backup on.</p>
+    <p><a href="https://github.com/hichamAbd/Gomme">See the code</a></p>
+  </section>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

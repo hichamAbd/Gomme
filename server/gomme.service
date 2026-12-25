@@ -1,0 +1,25 @@
+[Unit]
+Description=Backups of Gomme, the Chrome extension
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/gomme/gomme_keeper.py --port 8377
+DynamicUser=yes
+StateDirectory=gomme
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=5
+MemoryMax=96M
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

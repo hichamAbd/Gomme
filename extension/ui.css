@@ -1,0 +1,93 @@
+/* Gomme's look: squared paper, ink, and a two-ended eraser. */
+@font-face { font-family: "Gomme Slab"; src: url("fonts/bitter.woff") format("woff"); font-weight: 100 900; }
+@font-face { font-family: "Gomme Sans"; src: url("fonts/firasans-regular.woff") format("woff"); font-weight: 400; }
+@font-face { font-family: "Gomme Sans"; src: url("fonts/firasans-medium.woff") format("woff"); font-weight: 500; }
+@font-face { font-family: "Gomme Sans"; src: url("fonts/firasans-semibold.woff") format("woff"); font-weight: 600; }
+
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --square: #e4ebf8;
+  --ink: #1f2c52;
+  --faded: #53618a;
+  --rule: #c5d0ea;
+  --blue: #3e62bd;
+  --blue-deep: #2f4f9f;
+  --on-blue: #ffffff;
+  --pink: #e5738b;
+  --wash: #f1f5fd;
+  --bad: #a92f49;
+  --step: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #18213d;
+    --square: #212c50;
+    --ink: #e8edfc;
+    --faded: #a7b3d6;
+    --rule: #3a4877;
+    --blue: #8ba6f2;
+    --blue-deep: #a7bcf7;
+    --on-blue: #111a35;
+    --pink: #f08ca2;
+    --wash: #202b4e;
+    --bad: #ff9db1;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0; color: var(--ink); background-color: var(--paper);
+  font: 400 14px/1.45 "Gomme Sans", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.squared {
+  background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px);
+  background-size: var(--step) var(--step); background-position: -1px -1px;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-family: "Gomme Slab", Georgia, serif; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+[hidden] { display: none !important; }
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  background: var(--paper); border: 1px solid var(--faded); border-radius: 4px; font-weight: 500;
+}
+.btn:hover { border-color: var(--ink); background: var(--wash); }
+.btn.main { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.btn.main:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+.btn:disabled { opacity: .5; cursor: default; }
+.tool {
+  width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; flex: none;
+  background: transparent; border: 0; border-radius: 4px; color: var(--faded);
+}
+.tool:hover { color: var(--ink); background: var(--wash); }
+.tool svg, .btn svg { width: 18px; height: 18px; flex: none; }
+
+/* The switch: a pencil line, and the eraser that takes it away. */
+.eraser {
+  position: relative; width: 48px; height: 28px; flex: none; padding: 0; border: 0; background: transparent; border-radius: 4px;
+}
+.eraser::before { /* the line */
+  content: ""; position: absolute; left: 4px; right: 4px; top: 13px; height: 2px; background: var(--faded); border-radius: 1px;
+  clip-path: inset(0 0 0 0); transition: clip-path .22s ease;
+}
+.eraser::after { /* the eraser */
+  content: ""; position: absolute; left: 2px; top: 6px; width: 24px; height: 16px; border-radius: 3px; transform: skewX(-14deg);
+  background: var(--paper); border: 1.5px solid var(--faded); transition: left .22s ease;
+}
+.eraser[aria-checked="true"]::before { clip-path: inset(0 0 0 100%); }
+.eraser[aria-checked="true"]::after {
+  left: 22px; border-color: transparent; background: linear-gradient(90deg, var(--pink) 60%, #3e62bd 60%) border-box;
+}
+.eraser:hover::after { filter: brightness(1.05); }
+.gone { color: var(--faded); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--pink); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

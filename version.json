@@ -1,0 +1,126 @@
+{
+ "version": 1,
+ "notes": "The first version.",
+ "files": [
+  {
+   "path": "background.js",
+   "sha256": "9a0bc7d887c7917f56e984e64d5f33e11485e2ebedeeed298f88e517d7e0abd7"
+  },
+  {
+   "path": "backup.js",
+   "sha256": "d529b6bb449bdaf140b0d3f93c51026633b306c848970b67e993981d82f1733b"
+  },
+  {
+   "path": "common.js",
+   "sha256": "9ad7cd1cc6d9a6957237c08744b3774c4dcc96ccde71fc352d03b99d99dbd08e"
+  },
+  {
+   "path": "content/apply.js",
+   "sha256": "9efe6b87f4eb9ccaa94918433ae10ca72e20357eff7e2c2b05d9833225bd6b0b"
+  },
+  {
+   "path": "content/picker.js",
+   "sha256": "350309aafc18dd7e39a11d73161f6e0844d038eac8207f9c12551fa798e27aed"
+  },
+  {
+   "path": "content/youtube-main.js",
+   "sha256": "422cfe3f921e0b8637a475b53571e3a0a3c090c7bee8043ddb1733ba41585cc8"
+  },
+  {
+   "path": "content/youtube.css",
+   "sha256": "b809187ffd0a29e9f470047ef8d85b5f0c99cd7a1657d492c2856ec76e6386b2"
+  },
+  {
+   "path": "content/youtube.js",
+   "sha256": "8c175c29033e741cce715cf8fa0b4a00f80d1133ed1ff57e296c26e6e13209c8"
+  },
+  {
+   "path": "fonts/OFL-Bitter.txt",
+   "sha256": "152a1e283e23b42c4940da4c72f2f5bebaa17969cb77c76d7af05903846006f1"
+  },
+  {
+   "path": "fonts/OFL-FiraSans.txt",
+   "sha256": "8f24842e9174beda18a556c2ae7d54f5dc444340c19a3a9ef77e23bca366adbd"
+  },
+  {
+   "path": "fonts/bitter.woff",
+   "sha256": "76b4c5a5008e1ba55253da956b23087db56ff5589f884ee1f57e6f7130337fcb"
+  },
+  {
+   "path": "fonts/firasans-medium.woff",
+   "sha256": "6670247ec409fd4143e8e891c228a03b96f4944f1083dd4e46c65431bb9ba75e"
+  },
+  {
+   "path": "fonts/firasans-regular.woff",
+   "sha256": "a9f45d7b2ba687a20d4bb45ce678d45ca67f5a40470bcf485ad9240925192a22"
+  },
+  {
+   "path": "fonts/firasans-semibold.woff",
+   "sha256": "982aeeb1435c40f7294b1410a8571cc5196f17836227471b579d29a8f8b5d33d"
+  },
+  {
+   "path": "icons/128.png",
+   "sha256": "bb52395a66189f46bd7850b88e042ce20af417c346f89b9cba08285eb1ac00b1"
+  },
+  {
+   "path": "icons/16.png",
+   "sha256": "2ed669a9cc1e0e9f17d822a4fea321c0df5a054b18fa8db8b5a9614cca66495e"
+  },
+  {
+   "path": "icons/32.png",
+   "sha256": "ac01d574cbb0891e0a6cc824ea1f2f37bc8e09a0d73d33c58df43ac15e83a0ba"
+  },
+  {
+   "path": "icons/48.png",
+   "sha256": "41255141d0cab2aa2b82d82985676af8b40d0170bdafba2894a853be742c0f9b"
+  },
+  {
+   "path": "icons/icon.svg",
+   "sha256": "8490ae765c74bca052629db1593a38783b73619332be52e11c7d04d28c9ff590"
+  },
+  {
+   "path": "icons/small.svg",
+   "sha256": "6d38726f4e739a2c416643107d09b09cc8010e69a1ffd1c6fc70b5af9a76584e"
+  },
+  {
+   "path": "icons.js",
+   "sha256": "22444a0c4795e743b30a6ade3ad7d0a26d2232fad68cff8075def22b2cc01b1b"
+  },
+  {
+   "path": "manifest.json",
+   "sha256": "187585bce59cd29b157736aca96cffcdf34890607b6284ae3ce7297f3d9406fd"
+  },
+  {
+   "path": "popup.css",
+   "sha256": "961a7cc55dc14ad53e8abc7cafcedbbadaa5e2a6f0bf09dd442689dee7e7bff3"
+  },
+  {
+   "path": "popup.html",
+   "sha256": "4b8565015e47643f7ae5b5b3d1a583bf46043b1dd278148a22e50f1984ab7049"
+  },
+  {
+   "path": "popup.js",
+   "sha256": "74a67d93882b66b3bbb47e3183b57a4a237b7124748b8d755fbcc952430db901"
+  },
+  {
+   "path": "sites.css",
+   "sha256": "f54bd09e29c81ba0522fb7e502b52d708213323819716809d2dedfd0fc486d6d"
+  },
+  {
+   "path": "sites.html",
+   "sha256": "a62e5f8ff9ee5c4630b0797b53dc2e75d6851c997fc763e74900a0c95604de86"
+  },
+  {
+   "path": "sites.js",
+   "sha256": "350c990205ab11684186fe1916d3671577a749a68375b543b7390e83cb05bb0f"
+  },
+  {
+   "path": "ui.css",
+   "sha256": "14b08a6139fa159b084469ded7557475021be97f91fc1f1edef1fc4582d8e950"
+  },
+  {
+   "path": "update.js",
+   "sha256": "02f53f12b866dbb8250d53d58d7c329a51d3cfac829e19249dcba070ce4bccae"
+  }
+ ]
+}

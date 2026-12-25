@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gomme</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="squared">
+<header>
+  <div>
+    <h1 id="site"></h1>
+    <p id="count" aria-live="polite"></p>
+  </div>
+  <button class="tool" id="sites" type="button" title="My sites and settings" aria-label="My sites and settings" data-icon="list"></button>
+</header>
+<main id="main" hidden>
+  <button class="btn main" id="pick" type="button" data-icon="eraser"><span>Hide something on this page</span></button>
+  <p id="ask" class="small" hidden>Chrome will ask if Gomme may work on this site. Say yes once.</p>
+  <ul id="list"></ul>
+  <div id="foot">
+    <p id="paused" class="small" hidden>Gomme is paused on this site.</p>
+    <button class="btn" id="all" type="button"></button>
+  </div>
+</main>
+<p id="cannot" hidden></p>
+<script src="common.js"></script>
+<script src="icons.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

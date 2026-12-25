@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gomme: my sites</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="sites.css">
+</head>
+<body>
+<nav class="squared" aria-label="Gomme">
+  <p class="brand"><img src="icons/icon.svg" alt="" width="34" height="34"><span>Gomme</span></p>
+  <h2 id="nav-title">My sites</h2>
+  <ul id="nav-sites"></ul>
+  <p id="nav-tip">To add a site, open it, click Gomme, then <b>Hide something on this page</b>.</p>
+  <ul id="nav-more">
+    <li><a href="#backup" data-icon="server"><span>Backup</span><i id="dot" hidden></i></a></li>
+    <li><a href="#updates" data-icon="fresh"><span>Updates</span></a></li>
+  </ul>
+</nav>
+<main>
+  <section id="v-welcome" hidden>
+    <h1>YouTube is already cleaner</h1>
+    <p class="lead">Shorts, games, suggestions, comments and the endless scroll are hidden from now on. You decide what stays that way.</p>
+    <ol class="steps">
+      <li><b>Keep Gomme in sight.</b> Click the puzzle piece at the top right of Chrome, then the pin next to Gomme.</li>
+      <li><b>On YouTube,</b> click Gomme to switch each thing on or off, or to see it again for 10 minutes.</li>
+      <li><b>On any other site,</b> click Gomme, then Hide something on this page. Point at it, click, done.</li>
+    </ol>
+    <p class="row"><a class="btn main" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube</a><a class="btn" href="#youtube.com">See my sites</a></p>
+  </section>
+
+  <section id="v-site" hidden>
+    <div class="head">
+      <div><h1 id="s-name"></h1><p id="s-count" class="soft"></p></div>
+      <a class="btn" id="s-open" target="_blank" rel="noopener" data-icon="out"><span>Open</span></a>
+    </div>
+    <div class="alert" id="s-allow" hidden><p>Chrome doesn't let Gomme work on this site yet.</p><button class="btn main" type="button" id="s-allow-go">Allow</button></div>
+    <ul id="rules"></ul>
+    <p id="rules-none" class="soft" hidden>Nothing here yet. Open the site and click Gomme to hide something.</p>
+    <div class="row foot">
+      <button class="btn" type="button" id="s-pause"></button>
+      <button class="btn" type="button" id="s-delete" data-icon="bin"><span></span></button>
+    </div>
+  </section>
+
+  <section id="v-backup" hidden>
+    <h1>Backup</h1>
+    <div id="b-off">
+      <p class="lead">Your list lives on this PC. Gomme can also keep a copy on your home server, by itself, after each change.</p>
+      <form id="b-form" autocomplete="off">
+        <label>Your server's address<input id="b-address" type="text" inputmode="url" spellcheck="false" placeholder="192.168.1.10" required></label>
+        <label>A password for this backup<input id="b-password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <p class="soft">The copy is encrypted here before it leaves. Nobody can recover this password, so keep it in your password manager.</p>
+        <button class="btn main" type="submit" id="b-go">Switch on the backup</button>
+        <p class="bad" id="b-bad" role="alert"></p>
+      </form>
+      <p class="soft">First time? <a href="https://hichamabd.github.io/Gomme/#server" target="_blank" rel="noopener">Install the small program on your server</a>.</p>
+    </div>
+    <div id="b-choose" hidden>
+      <p class="lead" id="b-found"></p>
+      <p class="row"><button class="btn main" type="button" id="b-take">Bring it back here</button><button class="btn" type="button" id="b-keep">Keep this PC's list</button></p>
+      <p class="soft">Keeping this PC's list saves it as a new backup. The older one stays on the server.</p>
+      <p class="bad" id="b-bad2" role="alert"></p>
+    </div>
+    <div id="b-on" hidden>
+      <p class="lead" id="b-state"></p>
+      <p class="soft" id="b-where"></p>
+      <p class="bad" id="b-trouble" role="alert"></p>
+      <p class="row"><button class="btn main" type="button" id="b-now">Back up now</button><button class="btn" type="button" id="b-older">Bring back an older list</button><button class="btn" type="button" id="b-stop">Switch off</button></p>
+      <ul id="b-list"></ul>
+    </div>
+  </section>
+
+  <section id="v-updates" hidden>
+    <h1>Updates</h1>
+    <p class="lead">You have version <span id="u-mine"></span>.</p>
+    <p class="row"><button class="btn main" type="button" id="u-check">Check for updates</button><button class="btn main" type="button" id="u-go" hidden>Update</button></p>
+    <p id="u-say" aria-live="polite"></p>
+    <p id="u-how" class="soft" hidden>The first time, Chrome asks which folder Gomme is in: choose the folder you loaded it from. Gomme replaces its own files there and restarts.</p>
+    <p class="soft">Gomme looks for updates only when you click. It never contacts anything else, apart from your own server if you switch the backup on.</p>
+  </section>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script src="common.js"></script>
+<script src="icons.js"></script>
+<script src="backup.js"></script>
+<script src="update.js"></script>
+<script src="sites.js"></script>
+</body>
+</html>
