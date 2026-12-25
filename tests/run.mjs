@@ -103,6 +103,12 @@ for (const n of [2, 3, 4]) {
 }
 check("the last page says so", await yt.isDisabled(".gomme-pager button:text('Next')"));
 
+await yt.click(".gomme-pager button:text('Previous')");
+const go = (what) => yt.evaluate((w) => { w === "back" ? history.back() : history.pushState(null, "", w); setTimeout(() => document.body.append(document.createElement("i")), 50); }, what);
+await go("/watch?v=1"); await sleep(400);
+await go("back"); await sleep(400);
+check("the Back button returns to the same page", (await yt.textContent(".gomme-pager span")) === "Page 3" && (await shown(yt, "ytd-rich-item-renderer")) === 24, await yt.textContent(".gomme-pager span"));
+
 // ---- YouTube, search and Shorts ----
 await yt.goto("https://www.youtube.com/results?search_query=x");
 await yt.waitForSelector(".gomme-pager");

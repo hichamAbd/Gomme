@@ -83,6 +83,7 @@
       this.list = list;
       this.top = top;
       this.key = "";
+      this.seen = new Map(); // address -> where you were, for the Back button
       this.bar = document.createElement("nav");
       this.bar.className = "gomme-pager";
       this.bar.setAttribute("aria-label", "Pages");
@@ -119,10 +120,14 @@
     refresh() {
       const items = this.items();
       const key = location.pathname + location.search;
-      // Another address, or a list that was emptied and filled again: page 1.
-      if (key !== this.key || items.length <= this.starts.at(-1) && !this.loading) {
+      if (key !== this.key) {
+        this.seen.set(this.key, { starts: this.starts, page: this.page });
         this.key = key;
         this.reset();
+        const before = this.seen.get(key);
+        if (before && items.length > before.starts.at(-1)) Object.assign(this, before);
+      } else if (items.length <= this.starts.at(-1) && !this.loading) {
+        this.reset(); // emptied and filled again, by a filter for example
       }
       if (this.loading && items.length > this.pending) {
         this.starts.push(this.pending);
