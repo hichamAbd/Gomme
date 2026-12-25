@@ -18,14 +18,19 @@
   <button class="btn main" id="pick" type="button" data-icon="eraser"><span>Hide something on this page</span></button>
   <p id="ask" class="small" hidden>Chrome will ask if Gomme may work on this site. Say yes once.</p>
   <ul id="list"></ul>
+  <div id="trace">
+    <div class="trace-main"><div><p class="trace-name">Leave no history</p><p class="trace-hint"></p></div><button class="eraser" type="button" role="switch" aria-checked="false"></button></div>
+    <p class="trace-past" hidden><span></span> <button type="button"></button></p>
+  </div>
   <div id="foot">
-    <p id="paused" class="small" hidden>Gomme is paused on this site.</p>
+    <p id="paused" class="small" hidden>Hiding is paused on this site.</p>
     <button class="btn" id="all" type="button"></button>
   </div>
 </main>
 <p id="cannot" hidden></p>
 <script src="common.js"></script>
 <script src="icons.js"></script>
+<script src="trace.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

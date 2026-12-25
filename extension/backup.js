@@ -1,20 +1,8 @@
-// The backup on the home server. Everything is encrypted here, in Chrome,
-// before it leaves: the server only ever holds scrambled text.
-//
-// Password -> PBKDF2 -> two keys: one encrypts (never leaves this computer),
-// one signs requests (shared with the server once, when it is set up).
+// The backup on the home server. No password, by the owner's choice: the copy
+// stays on the home network, and any Gomme there can bring it back.
 (() => {
   if (globalThis.GommeBackup) return;
-  const ROUNDS = 600000;
-  const enc = new TextEncoder();
-  const dec = new TextDecoder();
-  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  const b64 = (buf) => {
-    let s = "";
-    for (const b of new Uint8Array(buf)) s += String.fromCharCode(b);
-    return btoa(s);
-  };
-  const unb64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const G = globalThis.Gomme;
 
   class Trouble extends Error {
     constructor(code, message) {
@@ -66,81 +54,62 @@
     return `${u.protocol}//${u.hostname}/*`;
   };
 
-  // ---- Keys ----
-  const keysFrom = async (password, salt) => {
-    const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", hash: "SHA-256", salt: unb64(salt), iterations: ROUNDS }, base, 512
-    );
-    const lock = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]);
-    const sign = await crypto.subtle.importKey("raw", bits.slice(32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    return { lock, sign, signRaw: bits.slice(32) };
-  };
-
   // ---- Talking to the server ----
-  const call = async (address, method, path, body, sign) => {
-    const text = body === undefined ? "" : JSON.stringify(body);
+  const OLD = "The program on your server is an older version. Update it with the message on Gomme's page.";
+  const call = async (address, method, path, body) => {
     const headers = { "X-Gomme": "1" };
-    if (text) headers["Content-Type"] = "application/json";
-    if (sign) {
-      const time = String(Date.now());
-      const digest = hex(await crypto.subtle.digest("SHA-256", enc.encode(text)));
-      headers["X-Gomme-Time"] = time;
-      headers["X-Gomme-Sign"] = hex(await crypto.subtle.sign("HMAC", sign, enc.encode([method, path, time, digest].join("\n"))));
-    }
+    if (body !== undefined) headers["Content-Type"] = "application/json";
     let res;
     try {
       res = await fetch(address + path, {
-        method, headers, body: text || undefined, cache: "no-store", credentials: "omit", redirect: "error",
-        signal: AbortSignal.timeout(8000),
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+        cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(8000),
       });
     } catch {
       throw new Trouble("away", "Your server didn't answer.");
     }
-    if (res.status === 403) throw new Trouble("password", "That password doesn't match this backup.");
-    if (res.status === 409) throw new Trouble("claimed", "This server already holds a Gomme backup.");
+    if (res.status === 403) throw new Trouble("old", OLD); // version 1 wanted signatures
     if (!res.ok) throw new Trouble("server", `Your server refused (${res.status}).`);
     const answer = await res.json().catch(() => null);
     if (!answer || answer.app !== "gomme") throw new Trouble("other", "Something answered at that address, but it isn't Gomme's backup program.");
     return answer;
   };
 
-  const lockUp = async (key, data) => {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(data)));
-    return { iv: b64(iv), box: b64(box) };
-  };
-  const unlock = async (key, { iv, box }) => {
+  // Copies made by Gomme 1 were locked with a password. The browser that made
+  // them still has the key.
+  const unlock = async (lock, { iv, box }) => {
+    const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
     try {
-      return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, key, unb64(box))));
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(iv) }, lock, bytes(box))));
     } catch {
-      throw new Trouble("password", "That password doesn't match this backup.");
+      throw new Trouble("locked", "This older copy was locked with a password and can't be opened here.");
     }
   };
 
   // ---- What the pages use ----
-  const setUp = async (address, password) => {
-    const hello = await call(address, "GET", "/hello");
-    const salt = hello.salt || b64(crypto.getRandomValues(new Uint8Array(16)));
-    const keys = await keysFrom(password, salt);
-    if (!hello.salt) await call(address, "POST", "/claim", { salt, key: b64(keys.signRaw) });
-    const { backups } = await call(address, "GET", "/backups", undefined, keys.sign); // also proves the password
-    await put("backup", { address, lock: keys.lock, sign: keys.sign });
-    return { backups };
+  const usable = (backups, setup) => backups.filter((b) => !b.locked || setup?.lock);
+  const setUp = async (address) => {
+    const { v } = await call(address, "GET", "/hello");
+    if (v !== 2) throw new Trouble("old", OLD);
+    const { backups } = await call(address, "GET", "/backups");
+    const before = await get("backup");
+    const setup = { address, ...(before?.lock && { lock: before.lock }) };
+    await put("backup", setup);
+    return { backups: usable(backups, setup) };
   };
 
   const status = async () => {
     const setup = await get("backup");
     const { backupState = {} } = await chrome.storage.local.get("backupState");
-    return { on: !!setup, address: setup?.address, ...backupState };
+    return { on: !!setup?.address, address: setup?.address, ...backupState };
   };
 
   const send = async () => {
     const setup = await get("backup");
-    if (!setup) return false;
+    if (!setup?.address) return false;
     const { sites = {} } = await chrome.storage.local.get("sites");
     try {
-      await call(setup.address, "PUT", "/backup", await lockUp(setup.lock, { v: 1, sites }), setup.sign);
+      await call(setup.address, "PUT", "/backup", { v: 1, sites });
       await chrome.storage.local.set({ backupState: { waiting: false, last: Date.now(), trouble: "" } });
       return true;
     } catch (e) {
@@ -152,19 +121,23 @@
 
   const list = async () => {
     const setup = await get("backup");
-    return (await call(setup.address, "GET", "/backups", undefined, setup.sign)).backups;
+    return usable((await call(setup.address, "GET", "/backups")).backups, setup);
   };
 
   const fetchOne = async (id) => {
     const setup = await get("backup");
-    const { backup } = await call(setup.address, "GET", `/backup/${id}`, undefined, setup.sign);
-    const data = await unlock(setup.lock, backup);
-    if (data?.v !== 1 || typeof data.sites !== "object") throw new Trouble("other", "This backup can't be read by this version of Gomme.");
-    return data.sites;
+    const { backup } = await call(setup.address, "GET", `/backup/${id}`);
+    const data = backup?.box ? await unlock(setup.lock, backup) : backup;
+    const sites = data?.v === 1 && G.cleanSites(data.sites);
+    if (!sites) throw new Trouble("other", "This backup can't be read by this version of Gomme.");
+    return sites;
   };
 
+  // Keeps the key of old locked copies, in case they are wanted later.
   const forget = async () => {
-    await drop("backup");
+    const setup = await get("backup");
+    if (setup?.lock) await put("backup", { lock: setup.lock });
+    else await drop("backup");
     await chrome.storage.local.remove("backupState");
   };
 

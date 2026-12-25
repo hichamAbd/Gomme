@@ -44,8 +44,10 @@ const view = () => decodeURIComponent(location.hash.slice(1));
 const show = (id) => {
   for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== id;
 };
+let known = {};
 const render = async () => {
   const { sites } = await G.read();
+  known = sites;
   const names = Object.keys(sites).sort((a, b) => (b === YT) - (a === YT) || a.localeCompare(b));
   let now = view();
   if (!["welcome", "backup", "updates"].includes(now) && !sites[now]) now = names[0] || "welcome";
@@ -57,7 +59,7 @@ const render = async () => {
     const label = document.createElement("span");
     label.textContent = name;
     const n = document.createElement("b");
-    n.textContent = sites[name].paused ? "paused" : G.listOf(name, sites[name]).filter((r) => r.on).length;
+    n.textContent = sites[name].paused ? "paused" : G.listOf(name, sites[name]).filter((r) => r.on).length + (sites[name].forget ? 1 : 0);
     a.append(label, n);
     if (name === now) a.setAttribute("aria-current", "page");
     li.append(a);
@@ -89,12 +91,13 @@ let editing = null;
 const renderSite = async (site, entry) => {
   const items = G.listOf(site, entry);
   $("s-name").textContent = site;
-  $("s-count").textContent = entry.paused ? "Gomme is paused here: everything shows." : `${things(items.filter((i) => i.on).length)} rubbed out`;
+  $("s-count").textContent = entry.paused ? "Hiding is paused here: everything shows." : `${things(items.filter((i) => i.on).length + (entry.forget ? 1 : 0))} rubbed out`;
   $("s-open").href = site === YT ? "https://www.youtube.com/" : `https://${site}/`;
-  $("s-pause").textContent = entry.paused ? "Start again on this site" : "Pause on this site";
+  $("s-pause").textContent = entry.paused ? "Start again on this site" : "Pause hiding on this site";
   $("s-pause").onclick = () => change((s) => { s[site].paused = !s[site].paused; });
   $("s-delete").lastElementChild.textContent = site === YT ? "Show everything again on YouTube" : "Delete this site";
   $("s-delete").onclick = () => removeSite(site);
+  await GommeTrace.render(site, entry);
   const missing = await missingFor([site]);
   $("s-allow").hidden = !missing.length;
   $("s-allow-go").onclick = () => allow([site]);
@@ -194,7 +197,7 @@ const removeSite = async (site) => {
   let was;
   await change((s) => {
     was = s[site];
-    if (site === YT) s[site] = { paused: false, switches: Object.fromEntries(G.SWITCHES.map((x) => [x.id, false])), rules: [] };
+    if (site === YT) s[site] = { ...(was.forget && { forget: was.forget }), paused: false, switches: Object.fromEntries(G.SWITCHES.map((x) => [x.id, false])), rules: [] };
     else delete s[site];
   });
   if (site !== YT) {
@@ -203,7 +206,7 @@ const removeSite = async (site) => {
     await render();
   }
   toast(site === YT ? "Everything shows again on YouTube" : `Deleted: ${site}`, async () => {
-    if (site !== YT) await chrome.permissions.request({ origins: G.originsOf(site) }).catch(() => {});
+    if (site !== YT) await chrome.permissions.request(needs({ [site]: was })).catch(() => {});
     await change((s) => { s[site] = was; });
     location.hash = `#${site}`;
   });
@@ -211,14 +214,25 @@ const removeSite = async (site) => {
 
 // ---- Permissions (after bringing a backup to a new PC) ----
 const missingFor = async (names) => {
+  const { sites } = await G.read();
+  const canForget = await G.canForget();
   const out = [];
   for (const n of names) {
-    if (n !== YT && !(await chrome.permissions.contains({ origins: [G.originsOf(n)[0]] }))) out.push(n);
+    const hides = n !== YT && sites[n]?.rules.length;
+    if ((sites[n]?.forget && !canForget) || (hides && !(await chrome.permissions.contains({ origins: [G.originsOf(n)[0]] })))) out.push(n);
   }
   return out;
 };
+const needs = (sites) => {
+  const names = Object.keys(sites);
+  return {
+    origins: names.filter((n) => n !== YT && sites[n].rules.length).flatMap(G.originsOf),
+    permissions: names.some((n) => sites[n].forget) ? G.TRACES : [],
+  };
+};
 const allow = async (names) => {
-  await chrome.permissions.request({ origins: names.flatMap(G.originsOf) }).catch(() => false);
+  const all = known; // read before the click: Chrome wants the question right after it
+  await chrome.permissions.request(needs(Object.fromEntries(names.filter((n) => all[n]).map((n) => [n, all[n]])))).catch(() => false);
   render();
 };
 
@@ -236,7 +250,7 @@ const renderBackup = async (state) => {
     : `Everything is backed up. Last copy: ${when(state.last)}.`;
   $("b-where").textContent = state.waiting
     ? `Gomme tries again by itself, every half hour, when ${state.address} can be reached.`
-    : `Encrypted, on ${state.address}. A new copy leaves a minute after each change.`;
+    : `On ${state.address}. A new copy leaves a minute after each change.`;
   $("b-trouble").textContent = state.trouble || "";
 };
 
@@ -244,15 +258,13 @@ $("b-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("b-bad").textContent = "";
   const address = B.cleanAddress($("b-address").value);
-  const password = $("b-password").value;
   if (!address) return void ($("b-bad").textContent = "That address doesn't look right. It should be like 192.168.1.10.");
   const yes = await chrome.permissions.request({ origins: [B.patternOf(address)] });
   if (!yes) return void ($("b-bad").textContent = "Chrome needs your yes to let Gomme talk to your server.");
   $("b-go").disabled = true;
   $("b-go").textContent = "Connecting…";
   try {
-    const { backups } = await B.setUp(address, password);
-    $("b-password").value = "";
+    const { backups } = await B.setUp(address);
     if (backups.length) {
       pendingChoice = backups[0];
       $("b-found").textContent = `Your server already has a list, saved ${when(backups[0].at)}. Which one do you want here?`;
@@ -294,7 +306,7 @@ const askAll = (names) => {
   const box = document.createElement("div");
   box.className = "alert";
   const p = document.createElement("p");
-  p.textContent = names.length === 1 ? `One last yes: Chrome must allow Gomme on ${names[0]}.` : `One last yes: Chrome must allow Gomme on your ${names.length} other sites.`;
+  p.textContent = names.length === 1 ? `One last yes: Chrome must allow Gomme on ${names[0]}.` : `One last yes: Chrome must allow Gomme on ${names.length} of your sites.`;
   const b = document.createElement("button");
   b.type = "button";
   b.className = "btn main";

@@ -74,7 +74,9 @@ const render = async () => {
   const now = Date.now();
   const { hidden } = G.hiddenNow(site, sites, peek, now);
   const paused = !!entry?.paused;
-  $("count").textContent = paused ? "Paused" : hidden.length === 0 ? "Nothing rubbed out" : hidden.length === 1 ? "1 thing rubbed out" : `${hidden.length} things rubbed out`;
+  const n = hidden.length + (entry?.forget ? 1 : 0); // the history counts as one thing
+  $("count").textContent = paused ? "Hiding is paused" : n === 0 ? "Nothing rubbed out" : n === 1 ? "1 thing rubbed out" : `${n} things rubbed out`;
+  GommeTrace.render(site, entry);
 
   const held = document.activeElement?.dataset?.id;
   const place = $("list").scrollTop;
@@ -102,7 +104,10 @@ const cannot = (text) => {
 const pick = async () => {
   if (!(await allowed())) {
     await chrome.storage.session.set({ pending: { tabId: tab.id, site, at: Date.now() } });
-    const yes = await chrome.permissions.request({ origins: G.originsOf(site) });
+    const yes = await chrome.permissions.request({ origins: G.originsOf(site) }).catch((e) => {
+      $("ask").textContent = `The browser refused to ask: ${e.message}`; // never fail in silence
+      return false;
+    });
     if (!yes) await chrome.storage.session.remove("pending");
     if (yes) window.close(); // the background starts the picker
     return;

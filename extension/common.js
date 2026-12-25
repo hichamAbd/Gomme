@@ -2,7 +2,8 @@
 // Classic script on purpose, because content scripts cannot be modules.
 //
 // What is stored in chrome.storage.local:
-//   sites: { "youtube.com": { paused, switches: { shorts: true, … }, rules: [ { id, name, sel, many, on, at } ] } }
+//   sites: { "youtube.com": { paused, forget, switches: { shorts: true, … }, rules: [ { id, name, sel, many, on, at } ] } }
+//          forget: the time since when the site's pages are kept out of the browser's history
 //   peek:  { "youtube.com": { all: time, "<id>": time } }   things shown again until that time
 (() => {
   if (globalThis.Gomme) return;
@@ -43,6 +44,21 @@
     return plain ? [`*://${site}/*`] : [`*://${site}/*`, `*://www.${site}/*`];
   };
 
+  // What "Leave no history" needs. Chrome asks once, the first time it is used.
+  // history: remove pages; sessions and tabs: clean "Recently closed".
+  const TRACES = ["history", "sessions", "tabs"];
+  const canForget = () => chrome.permissions.contains({ permissions: TRACES });
+
+  // A site and everything under it: auth.example.org belongs to example.org.
+  const covers = (site, url) => {
+    const host = siteOf(url);
+    return !!host && (host === site || host.endsWith(`.${site}`));
+  };
+
+  // Pages of a site that are in the history now.
+  const pagesOf = async (site, since = 0) =>
+    (await chrome.history.search({ text: "", startTime: since, maxResults: 1000000 })).map((h) => h.url).filter((u) => covers(site, u));
+
   const firstYouTube = () => ({
     paused: false,
     switches: Object.fromEntries(SWITCHES.map((s) => [s.id, s.start])),
@@ -54,6 +70,31 @@
   const read = async () => {
     const { sites = {}, peek = {} } = await chrome.storage.local.get(["sites", "peek"]);
     return { sites, peek };
+  };
+
+  // A list that comes from outside: only what Gomme knows, in the right shape.
+  // A selector must be nothing but a selector.
+  const isSelector = (sel) => {
+    try {
+      document.createDocumentFragment().querySelector(sel);
+      return true;
+    } catch { return false; }
+  };
+  const cleanSites = (raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const sites = {};
+    for (const [name, entry] of Object.entries(raw)) {
+      if (!entry || typeof entry !== "object" || siteOf(`https://${name}/`) !== name) continue;
+      const clean = { paused: !!entry.paused, rules: [] };
+      if (entry.forget) clean.forget = Date.now(); // from now on, on this computer
+      if (name === YOUTUBE) clean.switches = Object.fromEntries(SWITCHES.map((s) => [s.id, !!(entry.switches?.[s.id] ?? s.start)]));
+      for (const r of Array.isArray(entry.rules) ? entry.rules : []) {
+        if (typeof r?.sel !== "string" || !isSelector(r.sel)) continue;
+        clean.rules.push({ id: String(r.id), name: String(r.name).slice(0, 80), sel: r.sel, many: !!r.many, on: r.on !== false, at: Number(r.at) || Date.now() });
+      }
+      sites[name] = clean;
+    }
+    return sites;
   };
 
   // One list for a site: YouTube's switches first, then what was picked by hand.
@@ -93,6 +134,6 @@
 
   globalThis.Gomme = {
     VERSION, PEEK_MINUTES, YOUTUBE, SWITCHES,
-    siteOf, originsOf, firstYouTube, emptySite, read, listOf, shownUntil, hiddenNow,
+    TRACES, canForget, covers, pagesOf, siteOf, originsOf, firstYouTube, emptySite, isSelector, cleanSites, read, listOf, shownUntil, hiddenNow,
   };
 })();

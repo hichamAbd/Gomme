@@ -1,22 +1,22 @@
 {
- "version": 1,
- "notes": "The first version.",
+ "version": 2,
+ "notes": "Leave no history, site by site. Backups without a password. Hiding things on sites other than YouTube works again.",
  "files": [
   {
    "path": "background.js",
-   "sha256": "9a0bc7d887c7917f56e984e64d5f33e11485e2ebedeeed298f88e517d7e0abd7"
+   "sha256": "c9ecb9127154313b8449b9e5b04740029a02078cc6c581dfe43cd1a7107b8d05"
   },
   {
    "path": "backup.js",
-   "sha256": "d529b6bb449bdaf140b0d3f93c51026633b306c848970b67e993981d82f1733b"
+   "sha256": "4ecf84a760381b119c420ae4832c8d77e0911e4851b4e1e2d7a7990c45f0564f"
   },
   {
    "path": "common.js",
-   "sha256": "9ad7cd1cc6d9a6957237c08744b3774c4dcc96ccde71fc352d03b99d99dbd08e"
+   "sha256": "39814723123175e5159781a789125031c2432a3551a79a14d3e0acc6d1cbd376"
   },
   {
    "path": "content/apply.js",
-   "sha256": "9efe6b87f4eb9ccaa94918433ae10ca72e20357eff7e2c2b05d9833225bd6b0b"
+   "sha256": "53e260c310272d301e954422157cbffe3e521b8d5bd2eeada7cd476f0e8f65d0"
   },
   {
    "path": "content/picker.js",
@@ -88,35 +88,39 @@
   },
   {
    "path": "manifest.json",
-   "sha256": "187585bce59cd29b157736aca96cffcdf34890607b6284ae3ce7297f3d9406fd"
+   "sha256": "88729fec6ca8998e5e7a90b4ef7f6c4bb4d5371868397a2b80989ed3bb8b1afc"
   },
   {
    "path": "popup.css",
-   "sha256": "961a7cc55dc14ad53e8abc7cafcedbbadaa5e2a6f0bf09dd442689dee7e7bff3"
+   "sha256": "4773fbd95782273930a02925aa3da9609d5d0cc27460a46a5920058b0f72f66d"
   },
   {
    "path": "popup.html",
-   "sha256": "4b8565015e47643f7ae5b5b3d1a583bf46043b1dd278148a22e50f1984ab7049"
+   "sha256": "ec13333d67a46849a66fdb6dd3d4a69c26461385bada8165222daa9df9131309"
   },
   {
    "path": "popup.js",
-   "sha256": "74a67d93882b66b3bbb47e3183b57a4a237b7124748b8d755fbcc952430db901"
+   "sha256": "cb715faff9c95bef2214c59bacc61b56be82e8451658b8dfe2f0af9b6454971b"
   },
   {
    "path": "sites.css",
-   "sha256": "f54bd09e29c81ba0522fb7e502b52d708213323819716809d2dedfd0fc486d6d"
+   "sha256": "a2a4ccb623fd859c66a71ac382574f7a285beeb752baf7f6b770c62ff927d7b9"
   },
   {
    "path": "sites.html",
-   "sha256": "a62e5f8ff9ee5c4630b0797b53dc2e75d6851c997fc763e74900a0c95604de86"
+   "sha256": "5a95270f58f06d6e85643a172bd9f832a2038a06345ac7efda85fa7643252aee"
   },
   {
    "path": "sites.js",
-   "sha256": "350c990205ab11684186fe1916d3671577a749a68375b543b7390e83cb05bb0f"
+   "sha256": "38a55818d71757c297ec4cdc4bdce27d959c13d0e9ba77d8bf2c2abca726d32a"
+  },
+  {
+   "path": "trace.js",
+   "sha256": "9bf57f2ad2b7b3875201c4a9ba18459f6b8789c2213c36ad69a75dfcb907b9fa"
   },
   {
    "path": "ui.css",
-   "sha256": "14b08a6139fa159b084469ded7557475021be97f91fc1f1edef1fc4582d8e950"
+   "sha256": "69bb88849d3a089ffa8a0efcd2822af27d7839219449e5271944e183838bfc68"
   },
   {
    "path": "update.js",

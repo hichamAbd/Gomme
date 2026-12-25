@@ -32,6 +32,7 @@
     if (!sheet) return;
     while (sheet.cssRules.length) sheet.deleteRule(0);
     for (const r of picks) {
+      if (!G.isSelector(r.sel)) continue;
       try {
         sheet.insertRule(`${r.sel}{display:none!important}`, sheet.cssRules.length);
       } catch {}

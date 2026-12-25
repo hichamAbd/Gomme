@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gomme",
-  "version": "1",
+  "version": "2",
   "description": "Hide what you don't want to see, site by site.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAh0sqgLq8oNfejGw2DkRkYSVF5wy6krTv7BoQBi+d7waT5B4xX7Cd2mYAeZwDsXZgVomDUSOh6V1p2w03p6ouhQpLgIlN0dR4ebR6dh8g0LICKjiUHyfgPXIHmyf+qqV1EE2YTQAxKpCWuu3ipylxW12drDzCFOBuYluvlf7DIBrT+bTXd/P5eYdZA/Z+nGN0Necvntr2yGatjFCTO6zz03ccXZZYvxslJNil4yUR/MsXzF8GZ/8yPBuRQzR0ZMLuppz5AenPlduhemGOhUXZfum7ZOgyKBH+3P4X3QXqSYwyAKkqf8L9Qsy39NmPTWNMitqp7/7H16HyL+JSSsbD+QIDAQAB",
   "minimum_chrome_version": "122",
@@ -15,7 +15,8 @@
   "background": { "service_worker": "background.js" },
   "permissions": ["storage", "scripting", "activeTab", "alarms"],
   "host_permissions": ["https://www.youtube.com/*"],
-  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "optional_permissions": ["history", "sessions", "tabs"],
+  "optional_host_permissions": ["*://*/*"],
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],

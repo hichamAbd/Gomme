@@ -34,6 +34,8 @@ const copyOfGomme = () => {
   cpSync(join(root, "extension"), dir, { recursive: true });
   const m = JSON.parse(readFileSync(join(dir, "manifest.json")));
   m.host_permissions.push("*://news.example/*", "*://www.news.example/*", "http://127.0.0.1/*");
+  m.permissions.push(...m.optional_permissions);
+  delete m.optional_permissions;
   writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
   const p = join(dir, "content/picker.js");
   writeFileSync(p, readFileSync(p, "utf8").replace('mode: "closed"', 'mode: "open"'));
@@ -46,6 +48,7 @@ const open = async (dark = false) => {
     args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`, "--no-sandbox"],
   });
   await ctx.route("https://www.youtube.com/**", (r) => r.fulfill({ contentType: "text/html", body: youtube(new URL(r.request().url())) }));
+  await ctx.route("https://auth.news.example/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>Sign in</title>" }));
   await ctx.route("https://news.example/**", (r) => r.fulfill({ contentType: "text/html", body: news }));
   const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
   const id = new URL(sw.url()).host;
@@ -195,6 +198,44 @@ check("still hidden after a reload", (await until(async () => (await shown(nw, "
 const scripts = await g.sw.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).map((x) => x.id));
 check("the site is registered for next time", scripts.includes("site:news.example"), scripts);
 
+// ---- Leave no history ----
+const past = () => g.sw.evaluate(async () => (await chrome.history.search({ text: "", startTime: 0, maxResults: 1000 })).map((h) => h.url));
+const ofNews = async () => (await past()).filter((u) => u.includes("news.example"));
+const closedNews = () => g.sw.evaluate(async () => (await chrome.sessions.getRecentlyClosed()).filter((c) => (c.tab?.url || "").includes("news.example")).length);
+await nw.evaluate(() => { document.cookie = "session=me; max-age=9999; path=/"; });
+await nw.goto("https://news.example/chapter/0");
+check("history: kept as usual before the switch", (await ofNews()).length === 2, await ofNews());
+p = await panel(g, nw);
+check("history: off at first", (await p.getAttribute("#trace .eraser", "aria-checked")) === "false" && !(await p.isVisible(".trace-past")));
+await p.click("#trace .eraser");
+check("history: tells what is still there", await until(async () => (await p.textContent(".trace-past")).includes("2 older pages")), await p.textContent("#trace"));
+await p.screenshot({ path: join(shots, "panel-history.png"), fullPage: true });
+check("history: older pages stay until asked", (await ofNews()).length === 2);
+await p.click(".trace-past button");
+check("history: older pages deleted on request", await until(async () => (await ofNews()).length === 0));
+await nw.goto("https://news.example/chapter/1");
+await nw.evaluate(() => { history.pushState(null, "", "/chapter/1/2"); document.title = "Page 2"; });
+await sleep(150);
+await nw.evaluate(() => { history.replaceState(null, "", "/chapter/1/3"); document.title = "Page 3"; });
+check("history: new pages leave by themselves, also without a reload", (await until(async () => (await ofNews()).length === 0, 1000)) && (await nw.evaluate(() => location.pathname)) === "/chapter/1/3", await ofNews());
+await nw.goto("https://auth.news.example/login");
+await nw.goto("https://news.example/chapter/2");
+await sleep(400);
+check("history: covers what is under the site", (await ofNews()).length === 0, await ofNews());
+check("history: still signed in", (await nw.evaluate(() => document.cookie)).includes("session=me"));
+check("history: other sites are kept", (await past()).some((u) => u.includes("youtube.com")));
+const extra = await g.ctx.newPage();
+for (const n of [5, 6, 7]) await extra.goto(`https://news.example/chapter/${n}`);
+await extra.close();
+await sleep(100);
+check("history: nothing under Recently closed", (await until(async () => (await closedNews()) === 0, 4000)) && (await ofNews()).length === 0, await closedNews());
+await g.sw.evaluate(() => { chrome.history.onVisited.removeListener(visited); return chrome.history.addUrl({ url: "https://news.example/left-behind" }); });
+const left = (await ofNews()).length;
+await g.sw.evaluate(async () => { await sweep(0); chrome.history.onVisited.addListener(visited); });
+check("history: a page missed at closing goes at the next start", left === 1 && (await ofNews()).length === 0);
+check("panel: the history counts as one thing", (await p.textContent("#count")) === "3 things rubbed out", await p.textContent("#count"));
+await p.close();
+
 // ---- My sites ----
 const my = await g.ctx.newPage();
 await my.goto(g.url("sites.html#youtube.com"));
@@ -222,22 +263,25 @@ const port = "18377";
 const start = () => spawn("python3", [join(root, "server/gomme_keeper.py"), "--port", port, "--host", "127.0.0.1", "--folder", folder, "--keep", "3"], { stdio: "inherit" });
 let srv = start();
 await sleep(900);
-const setUp = async (page, password) => {
+const setUp = async (page) => {
   await page.goto(page.gomme.url("sites.html#backup"));
   await page.reload();
   await page.fill("#b-address", `127.0.0.1:${port}`);
-  await page.fill("#b-password", password);
   await page.click("#b-go");
 };
 my.gomme = g;
 await my.goto(g.url("sites.html#backup"));
 await my.waitForTimeout(200);
 await my.screenshot({ path: join(shots, "backup-off.png"), fullPage: true });
-await setUp(my, "correct horse");
+await setUp(my);
 check("backup: first copy goes out", await until(async () => (await my.textContent("#b-state")).startsWith("Everything is backed up"), 15000), await my.textContent("#v-backup"));
 await my.screenshot({ path: join(shots, "backup-on.png"), fullPage: true });
 const files = () => readdirSync(folder).filter((f) => /^\d+\.json$/.test(f));
-check("backup: one scrambled file", files().length === 1 && !readFileSync(join(folder, files()[0]), "utf8").includes("news.example"));
+check("backup: one copy on the server", files().length === 1 && readFileSync(join(folder, files()[0]), "utf8").includes("news.example"));
+writeFileSync(join(folder, "1700000000000.json"), JSON.stringify({ iv: "AAAA", box: "AAAA" })); // as version 1 left them
+await my.click("#b-older");
+check("backup: a copy locked by version 1 isn't offered where it can't open", await until(async () => (await my.locator("#b-list li").count()) === 1), await my.textContent("#b-list"));
+rmSync(join(folder, "1700000000000.json"));
 srv.kill();
 await sleep(200);
 await g.sw.evaluate(async () => { const { sites } = await chrome.storage.local.get("sites"); sites["news.example"].rules[0].name = "Renamed while away"; await chrome.storage.local.set({ sites }); });
@@ -255,13 +299,14 @@ check("backup: old copies are trimmed", files().length === 3, files());
 const h = await open(true);
 const nb = await h.ctx.newPage();
 nb.gomme = h;
-await setUp(nb, "wrong password");
-check("new PC: wrong password is refused", await until(async () => (await nb.textContent("#b-bad")).includes("doesn't match"), 15000), await nb.textContent("#b-bad"));
-await setUp(nb, "correct horse");
+await setUp(nb);
 check("new PC: offers the list on the server", await until(() => nb.isVisible("#b-take"), 15000));
 await nb.screenshot({ path: join(shots, "backup-choose-dark.png"), fullPage: true });
 await nb.click("#b-take");
 check("new PC: the list is back", await until(async () => (await store(h)).sites["news.example"]?.rules[0].name === "Renamed while away"));
+check("new PC: and the history choice with it", (await store(h)).sites["news.example"].forget > 0);
+const tidy = await nb.evaluate(() => Gomme.cleanSites({ "news.example": { rules: [{ id: 1, name: "ok", sel: ".a > b" }, { id: 2, name: "bad", sel: "x{background:url(http://evil.example)} y" }, { id: 3, sel: "x{color:red;&" }] }, "not a site/": { rules: [] } }));
+check("a tampered backup can't slip in anything but selectors", Object.keys(tidy).length === 1 && tidy["news.example"].rules.length === 1, tidy);
 await nb.goto(h.url("sites.html#news.example"));
 await nb.waitForSelector("#rules li");
 await nb.screenshot({ path: join(shots, "sites-news-dark.png"), fullPage: true });
@@ -271,7 +316,7 @@ const pd = await panel(h, y2);
 await pd.waitForTimeout(300);
 await pd.screenshot({ path: join(shots, "panel-dark.png"), fullPage: true });
 const out = (c) => { try { return execSync(`curl -s -o /dev/null -w '%{http_code}' ${c}`).toString(); } catch { return "x"; } };
-check("server: refuses strangers", out(`http://127.0.0.1:${port}/hello`) === "400" && out(`-H 'X-Gomme: 1' http://127.0.0.1:${port}/backups`) === "403" && out(`-H 'X-Gomme: 1' -X POST -d '{"salt":"AAAA","key":"${Buffer.alloc(32).toString("base64")}"}' http://127.0.0.1:${port}/claim`) === "409");
+check("server: refuses websites", out(`http://127.0.0.1:${port}/backups`) === "400" && out(`-H 'X-Gomme: 1' -H 'Host: evil.example.com' http://127.0.0.1:${port}/backups`) === "400" && out(`-X OPTIONS http://127.0.0.1:${port}/backup`) === "501" && out(`-H 'X-Gomme: 1' http://127.0.0.1:${port}/backups`) === "200");
 srv.kill();
 
 // ---- Updates ----
@@ -309,6 +354,30 @@ const written = await my.evaluate(async () => {
   return [JSON.parse(await read(dir, "manifest.json")).version, await read(await dir.getDirectoryHandle("content"), "new.js")];
 }).catch((e) => String(e));
 check("updates: the folder holds the new version", written[0] === "99" && written[1] === "// new", [written, await my.textContent("#u-say")]);
+
+// ---- What Gomme asks the browser for ----
+// The unmodified manifest: a request must reach the question (which nobody
+// answers here), not be refused outright.
+const real = mkdtempSync(join(tmpdir(), "gomme-"));
+cpSync(join(root, "extension"), real, { recursive: true });
+const rc = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "gomme-p-")), {
+  channel: "chromium", headless: true, args: [`--disable-extensions-except=${real}`, `--load-extension=${real}`, "--no-sandbox"],
+});
+const rsw = rc.serviceWorkers()[0] || (await rc.waitForEvent("serviceworker"));
+for (const name of ["a new site", "the history", "the home server"]) {
+  const rp = await rc.newPage();
+  await rp.goto(`chrome-extension://${new URL(rsw.url()).host}/sites.html#backup`);
+  await rp.evaluate((what) => {
+    window.said = "asked";
+    const wanted = { "a new site": () => ({ origins: Gomme.originsOf("mangas.example") }), "the history": () => ({ permissions: Gomme.TRACES }), "the home server": () => ({ origins: [GommeBackup.patternOf("http://192.168.1.10:8377")] }) }[what];
+    addEventListener("click", () => chrome.permissions.request(wanted()).catch((e) => { window.said = String(e); }), { once: true });
+  }, name);
+  await rp.mouse.click(900, 600);
+  await sleep(700);
+  const said = await Promise.race([rp.evaluate(() => window.said), sleep(1500).then(() => "asked")]);
+  check(`the browser accepts to ask about ${name}`, said === "asked", said);
+}
+await rc.close();
 
 check("no errors in any page", !g.errors.length && !h.errors.length, [...g.errors, ...h.errors]);
 await g.ctx.close();

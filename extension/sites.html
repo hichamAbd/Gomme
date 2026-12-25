@@ -37,8 +37,12 @@
       <a class="btn" id="s-open" target="_blank" rel="noopener" data-icon="out"><span>Open</span></a>
     </div>
     <div class="alert" id="s-allow" hidden><p>Chrome doesn't let Gomme work on this site yet.</p><button class="btn main" type="button" id="s-allow-go">Allow</button></div>
+    <div id="trace">
+      <div class="trace-main"><div><p class="trace-name">Leave no history</p><p class="trace-hint"></p></div><button class="eraser" type="button" role="switch" aria-checked="false"></button></div>
+      <p class="trace-past" hidden><span></span> <button type="button"></button></p>
+    </div>
     <ul id="rules"></ul>
-    <p id="rules-none" class="soft" hidden>Nothing here yet. Open the site and click Gomme to hide something.</p>
+    <p id="rules-none" class="soft" hidden>Nothing hidden on its pages yet. Open the site and click Gomme to hide something.</p>
     <div class="row foot">
       <button class="btn" type="button" id="s-pause"></button>
       <button class="btn" type="button" id="s-delete" data-icon="bin"><span></span></button>
@@ -51,8 +55,7 @@
       <p class="lead">Your list lives on this PC. Gomme can also keep a copy on your home server, by itself, after each change.</p>
       <form id="b-form" autocomplete="off">
         <label>Your server's address<input id="b-address" type="text" inputmode="url" spellcheck="false" placeholder="192.168.1.10" required></label>
-        <label>A password for this backup<input id="b-password" type="password" minlength="8" autocomplete="new-password" required></label>
-        <p class="soft">The copy is encrypted here before it leaves. Nobody can recover this password, so keep it in your password manager.</p>
+        <p class="soft">No password: the copy stays at home, where anyone on your network could read it.</p>
         <button class="btn main" type="submit" id="b-go">Switch on the backup</button>
         <p class="bad" id="b-bad" role="alert"></p>
       </form>
@@ -87,6 +90,7 @@
 <script src="icons.js"></script>
 <script src="backup.js"></script>
 <script src="update.js"></script>
+<script src="trace.js"></script>
 <script src="sites.js"></script>
 </body>
 </html>

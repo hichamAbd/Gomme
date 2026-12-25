@@ -30,6 +30,10 @@ a.btn.main { color: var(--on-blue); }
 .steps li { counter-increment: n; position: relative; padding: 14px 0 14px 44px; border-top: 1px solid var(--rule); }
 .steps li::before { content: counter(n); position: absolute; left: 4px; top: 11px; font: 700 21px/1.3 "Gomme Slab", Georgia, serif; color: var(--blue); }
 
+#trace { padding: 14px 0 20px; }
+#trace .trace-name { font-size: 16px; }
+#trace .trace-hint, #trace .trace-past { font-size: 13.5px; }
+
 #rules { border-top: 1px solid var(--rule); }
 #rules li { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .what { flex: 1; min-width: 0; }

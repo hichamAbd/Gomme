@@ -17,7 +17,7 @@
     <div>
       <p class="brand"><img src="extension/icons/icon.svg" alt="" width="44" height="44">Gomme</p>
       <h1>Rub out the parts of a website you don't want to see</h1>
-      <p class="lead">Point, click, and it stays gone on that site. YouTube comes with ready-made switches, and real pages instead of the endless scroll.</p>
+      <p class="lead">Point, click, and it stays gone on that site. YouTube comes with ready-made switches, and real pages instead of the endless scroll. Gomme can also keep a site out of your browser's history while you stay signed in.</p>
       <p class="row"><a class="btn main" href="Gomme.zip" download>Download Gomme</a><a class="btn" href="#install">How to install it</a></p>
       <p class="soft">For Chrome on a computer. Chrome on phones doesn't run extensions.</p>
     </div>
@@ -51,13 +51,13 @@
   </section>
   <section id="server">
     <h2>Keep a backup on your home server</h2>
-    <p>Optional. A small program keeps encrypted copies of your list, and you can bring it back on a new computer. Paste this into Claude Code on the computer that looks after your server:</p>
-    <div class="paste"><p id="message">Install Gomme's backup program on my home server. It is in the "server" folder of https://github.com/hichamAbd/Gomme. Read server/README.md there first and follow it. Copy only gomme_keeper.py and gomme.service to the server, open the port to my home network only, and check from this PC that it answers. Then add it to the server's notes, and tell me in one line the address to type in Gomme.</p><button type="button" class="btn" id="copy">Copy</button></div>
-    <p>Then in Gomme: <b>My sites</b>, <b>Backup</b>. Type the server's address and choose a password.</p>
+    <p>Optional. A small program keeps copies of your list, and you can bring it back on a new computer. Paste this into Claude Code on the computer that looks after your server:</p>
+    <div class="paste"><p id="message">Install or update Gomme's backup program on my home server. It is in the "server" folder of https://github.com/hichamAbd/Gomme. Read server/README.md there first and follow it. Copy only gomme_keeper.py and gomme.service to the server, open the port to my home network only, and check from this PC that it answers. Then add it to the server's notes, and tell me in one line the address to type in Gomme.</p><button type="button" class="btn" id="copy">Copy</button></div>
+    <p>Then in Gomme: <b>My sites</b>, <b>Backup</b>. Type the server's address, and that's it. There is no password, so anyone on your home network could read the copy: keep the port closed to the internet.</p>
   </section>
   <section id="private">
     <h2>What Gomme knows</h2>
-    <p>Your list stays on your computer. Gomme has no account, no statistics and no ads. Chrome asks you before it may work on a new site. It looks for updates only when you click, and talks to your own server only if you switch the backup on.</p>
+    <p>Your list stays on your computer. Gomme has no account, no statistics and no ads. Chrome asks you before it may work on a new site, and before Gomme may touch your history. It looks for updates only when you click, and talks to your own server only if you switch the backup on.</p>
     <p><a href="https://github.com/hichamAbd/Gomme">See the code</a></p>
   </section>
 </main>
