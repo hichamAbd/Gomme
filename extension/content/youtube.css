@@ -72,6 +72,8 @@ html[data-gomme~="sponsored"] :is(
    video takes the whole width. */
 html[data-gomme~="side"] #related { display: none !important; }
 html[data-gomme~="side"][data-gomme-wide] ytd-watch-flexy:not([theater]):not([fullscreen]) #secondary { display: none !important; }
+/* The glow around a wide video must not make the page scroll sideways. */
+html[data-gomme~="side"][data-gomme-wide] ytd-watch-flexy { overflow-x: clip; }
 html[data-gomme~="side"] .ytp-fullscreen-grid { display: none !important; }
 
 /* End of a video */
